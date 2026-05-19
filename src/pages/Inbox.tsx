@@ -574,30 +574,3 @@ function EmailsPanel({ source }: { source: "gmail" | "slack" | "calendly" }) {
     </Card>
   );
 }
-            className={cn(
-              "flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-muted/50",
-              !e.read && "bg-primary-soft/30",
-            )}
-          >
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-              <Mail className="h-4 w-4" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-sm font-medium">
-                  {e.from_name ?? e.from_email}
-                  <span className="ml-2 text-xs text-muted-foreground">{e.from_email}</span>
-                </p>
-                <span className="shrink-0 text-[11px] text-muted-foreground">
-                  {formatDistanceToNow(new Date(e.received_at), { addSuffix: true })}
-                </span>
-              </div>
-              {e.subject && <p className="mt-0.5 truncate text-sm">{e.subject}</p>}
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{e.body}</p>
-            </div>
-          </button>
-        ))}
-      </div>
-    </Card>
-  );
-}
