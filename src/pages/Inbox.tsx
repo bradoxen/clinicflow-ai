@@ -474,6 +474,20 @@ function EmailsPanel({ source }: { source: "gmail" | "slack" | "calendly" }) {
     load();
   };
 
+  const markAllRead = async () => {
+    const unread = emails.filter((e) => !e.read).map((e) => e.id);
+    if (unread.length === 0) return;
+    await supabase.from("external_messages").update({ read: true }).in("id", unread);
+    toast.success(`Marked ${unread.length} as read`);
+    load();
+  };
+
+  const remove = async (id: string) => {
+    await supabase.from("external_messages").delete().eq("id", id);
+    toast.success("Deleted");
+    load();
+  };
+
   const labels = {
     gmail: { title: "Gmail", hint: "Emails forwarded to your Gmail webhook show up here." },
     slack: { title: "Slack", hint: "Mentions and DMs sent to your Slack bot show up here." },
