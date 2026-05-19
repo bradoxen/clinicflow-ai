@@ -504,24 +504,29 @@ function EmailsPanel({ source }: { source: "gmail" | "slack" | "calendly" }) {
             {meta.hint} Configure the webhook in <a className="underline" href="/integrations">Integrations</a>.
           </p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" variant="outline"><Plus className="mr-1 h-3.5 w-3.5" /> Add sample email</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Add a sample incoming email</DialogTitle></DialogHeader>
-            <div className="space-y-2">
-              <Input placeholder="From name" value={draft.from_name} onChange={(e) => setDraft({ ...draft, from_name: e.target.value })} />
-              <Input placeholder="From email *" value={draft.from_email} onChange={(e) => setDraft({ ...draft, from_email: e.target.value })} />
-              <Input placeholder="Subject" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} />
-              <Textarea rows={4} placeholder="Body *" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
-            </div>
-            <DialogFooter>
-              <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button onClick={addDemo}>Add</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Button size="sm" variant="ghost" onClick={markAllRead} disabled={!emails.some((e) => !e.read)}>
+            <CheckCheck className="mr-1 h-3.5 w-3.5" /> Mark all read
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline"><Plus className="mr-1 h-3.5 w-3.5" /> Add sample email</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Add a sample incoming email</DialogTitle></DialogHeader>
+              <div className="space-y-2">
+                <Input placeholder="From name" value={draft.from_name} onChange={(e) => setDraft({ ...draft, from_name: e.target.value })} />
+                <Input placeholder="From email *" value={draft.from_email} onChange={(e) => setDraft({ ...draft, from_email: e.target.value })} />
+                <Input placeholder="Subject" value={draft.subject} onChange={(e) => setDraft({ ...draft, subject: e.target.value })} />
+                <Textarea rows={4} placeholder="Body *" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
+              </div>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button onClick={addDemo}>Add</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
       <div className="divide-y">
         {loading && <p className="p-6 text-center text-sm text-muted-foreground">Loading…</p>}
@@ -529,9 +534,46 @@ function EmailsPanel({ source }: { source: "gmail" | "slack" | "calendly" }) {
           <p className="p-8 text-center text-sm text-muted-foreground">No emails yet.</p>
         )}
         {!loading && emails.map((e) => (
-          <button
+          <div
             key={e.id}
-            onClick={() => markRead(e.id)}
+            className={cn(
+              "group flex w-full items-start gap-3 p-3 transition-colors hover:bg-muted/50",
+              !e.read && "bg-primary-soft/30",
+            )}
+          >
+            <button onClick={() => markRead(e.id)} className="flex flex-1 items-start gap-3 text-left">
+              <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Mail className="h-4 w-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-medium">
+                    {e.from_name ?? e.from_email}
+                    <span className="ml-2 text-xs text-muted-foreground">{e.from_email}</span>
+                  </p>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                    {formatDistanceToNow(new Date(e.received_at), { addSuffix: true })}
+                  </span>
+                </div>
+                {e.subject && <p className="mt-0.5 truncate text-sm">{e.subject}</p>}
+                <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{e.body}</p>
+              </div>
+            </button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="opacity-0 group-hover:opacity-100"
+              onClick={() => remove(e.id)}
+              aria-label="Delete"
+            >
+              <Trash2 className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
             className={cn(
               "flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-muted/50",
               !e.read && "bg-primary-soft/30",
